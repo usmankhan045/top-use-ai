@@ -40,8 +40,8 @@ export function previewImageUrl(
   void ratio; // Kept for call-site compatibility; the static fallback has one ratio.
   if (post.featured_image_url) return post.featured_image_url;
 
-  // Missing DB URLs resolve to committed immutable assets, never the CPU-heavy
-  // admin preview renderer. Cover generation is a pre-publish/build step.
+  // The cover URL serves a committed asset when present or generates the
+  // published post’s branded artwork on demand.
   return `/covers/${post.slug}.png`;
 }
 
