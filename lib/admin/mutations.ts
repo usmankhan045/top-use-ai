@@ -147,7 +147,7 @@ async function revalidatePostPaths(
   audienceTags: string[],
   extraSlugs: string[] = []
 ) {
-  const paths = ["/", "/blog", postPath(slug), ...extraSlugs.map(postPath)];
+  const paths = ["/", "/sitemap.xml", "/blog", postPath(slug), ...extraSlugs.map(postPath)];
 
   if (categoryId) {
     const { data: cat } = await getSupabaseAdmin()

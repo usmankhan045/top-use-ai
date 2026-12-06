@@ -27,12 +27,10 @@ import {
   previewImageUrl,
 } from "@/lib/admin/preview-image";
 
-// The route catalog is finite. This prevents arbitrary bot-generated slugs from
-// creating ISR entries OR invoking a server render. Draft/scheduled slugs are
-// included by getAllPostSlugs, so normal scheduled publishing still works.
-// A brand-new slug created after a deployment requires a new deployment.
-export const revalidate = false;
-export const dynamicParams = false;
+// Prebuild known slugs and cache new posts when they are first requested.
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const slugs = await getAllPostSlugs();
