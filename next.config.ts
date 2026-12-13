@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Deliver precompressed covers and original media without the metered optimizer.
-  images: { unoptimized: true },
+  images: {
+    unoptimized: true,
+    // Legacy optimizer URLs cannot introduce new transformable sources.
+    localPatterns: [],
+    remotePatterns: [],
+  },
 
   // Collapse the apex -> www redirect into a single hop. www is the canonical
   // host (see siteConfig.domain); any request that reaches this app on the bare
