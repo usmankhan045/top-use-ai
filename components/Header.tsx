@@ -204,6 +204,7 @@ export function Header({
                                 <Link
                                   key={cat.slug}
                                   href={`/category/${cat.slug}`}
+                                  prefetch={false}
                                   role="menuitem"
                                   className={cn(
                                     "block px-3 py-2 rounded-lg text-sm font-medium transition-colors",
@@ -307,6 +308,7 @@ export function Header({
                               <Link
                                 key={cat.slug}
                                 href={`/category/${cat.slug}`}
+                                prefetch={false}
                                 className={cn(
                                   "px-3 py-2.5 rounded-lg text-[15px] font-medium transition-colors",
                                   active

@@ -19,7 +19,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
 import { siteConfig } from "@/lib/site.config";
 import { cn } from "@/lib/utils";
-import { previewImageUrl } from "@/lib/admin/preview-image";
+import { pageCoverUrl } from "@/lib/admin/preview-image";
 
 export const revalidate = false;
 
@@ -163,6 +163,7 @@ export default async function CategoryArchivePage({
                   <Link
                     key={post.id}
                     href={`/blog/${post.slug}`}
+                    prefetch={false}
                     aria-label={post.title}
                     className="group block h-full focus-visible:outline-none"
                   >
@@ -174,7 +175,7 @@ export default async function CategoryArchivePage({
                     >
                       <div className="relative -mx-6 -mt-6 mb-4 aspect-[16/9] overflow-hidden bg-primary/[0.05]">
                         <Image
-                          src={previewImageUrl(post, "card")}
+                          src={pageCoverUrl(post)}
                           alt=""
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

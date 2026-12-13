@@ -45,6 +45,16 @@ export function previewImageUrl(
   return `/covers/${post.slug}.png`;
 }
 
+/** Lightweight cover for visible pages. Social previews retain the original PNG. */
+export function pageCoverUrl(post: PreviewImageSource): string {
+  const source = previewImageUrl(post);
+  const siteOrigin = `https://${siteConfig.domain}`;
+  const local = source.startsWith(siteOrigin + "/") ? source.slice(siteOrigin.length) : source;
+  return /^\/covers\/[a-z0-9-]+\.png$/.test(local)
+    ? local.replace(/\.png$/, ".webp")
+    : source;
+}
+
 /** Absolute variant, required by Open Graph / Twitter meta tags. */
 export function absolutePreviewImageUrl(post: PreviewImageSource): string {
   const url = previewImageUrl(post);

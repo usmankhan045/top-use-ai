@@ -47,3 +47,6 @@ next-env.d.ts
 
 # private business records
 TopUseAI_AI_Affiliate_Master_Sheet*.xlsx
+
+# Web covers generated from the source PNGs during build
+/public/covers/*.webp

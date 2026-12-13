@@ -1,31 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    // One modern output format avoids creating both AVIF and WebP copies of
-    // every width. On the Hobby plan each copy is a billed transformation;
-    // WebP keeps broad support and fast encoding while roughly halving variants.
-    formats: ["image/webp"],
-    // The widest rendered content is 1200px. Removing unused 16px/2048px/3840px
-    // candidates bounds the number of width variants a crawler can request.
-    deviceSizes: [640, 750, 828, 1080, 1200],
-    imageSizes: [32, 48, 64, 96, 128, 256, 384],
-    // Blog images are effectively immutable, so cache optimized variants for a
-    // week to avoid re-optimizing on every cold cache.
-    minimumCacheTTL: 31536000,
-    localPatterns: [
-      // Public images are static and query-free. In particular, never let the
-      // optimizer proxy arbitrary query variants of the admin OG renderer.
-      { pathname: "/**", search: "" },
-    ],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "ruucexzgebbehjcrinhj.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
-  },
+  // Deliver precompressed covers and original media without the metered optimizer.
+  images: { unoptimized: true },
 
   // Collapse the apex -> www redirect into a single hop. www is the canonical
   // host (see siteConfig.domain); any request that reaches this app on the bare
@@ -55,6 +32,10 @@ const nextConfig: NextConfig = {
       fallback: [
         // Existing cover files win. Posts published separately from the
         // deployment get the same branded design from the cover renderer.
+        {
+          source: "/covers/:slug([a-z0-9-]+).webp",
+          destination: "/api/post-cover/:slug.webp",
+        },
         {
           source: "/covers/:slug([a-z0-9-]+).png",
           destination: "/api/post-cover/:slug",

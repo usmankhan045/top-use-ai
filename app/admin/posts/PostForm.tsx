@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import type { ActionState } from "@/lib/admin/actions";
@@ -76,7 +76,7 @@ export default function PostForm({
 
   // Live preview of the auto-generated card, so it's obvious what will be used
   // when no image is supplied.
-  const generatedPreview = useMemo(() => {
+  const previewUrl = useMemo(() => {
     const params = new URLSearchParams({
       title: title || "Untitled post",
       v: GENERATED_PREVIEW_VERSION,
@@ -85,6 +85,13 @@ export default function PostForm({
     if (cat) params.set("label", cat.name);
     return `/api/og?${params.toString()}`;
   }, [title, categories, categoryId]);
+  const [generatedPreview, setGeneratedPreview] = useState(previewUrl);
+
+  useEffect(() => {
+    if (imageUrl || previewUrl === generatedPreview) return;
+    const timeout = setTimeout(() => setGeneratedPreview(previewUrl), 450);
+    return () => clearTimeout(timeout);
+  }, [generatedPreview, imageUrl, previewUrl]);
 
   const [content, setContent] = useState(post?.content ?? "");
   const bodyRef = useRef<HTMLTextAreaElement>(null);

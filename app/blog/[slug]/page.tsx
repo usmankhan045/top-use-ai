@@ -24,13 +24,14 @@ import { siteConfig } from "@/lib/site.config";
 import { cn } from "@/lib/utils";
 import {
   absolutePreviewImageUrl,
-  previewImageUrl,
+  pageCoverUrl,
 } from "@/lib/admin/preview-image";
 
 // Prebuild known slugs and cache new posts when they are first requested.
 export const dynamic = "force-static";
 export const dynamicParams = true;
-export const revalidate = 3600;
+// Publishing invalidates the exact URL. Refresh daily if an invalidation is missed.
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const slugs = await getAllPostSlugs();
@@ -95,7 +96,7 @@ export default async function BlogPostPage({
   }
   if (!post) notFound();
 
-  const featuredImage = previewImageUrl(post);
+  const featuredImage = pageCoverUrl(post);
 
   let relatedPosts: Awaited<ReturnType<typeof getRelatedPosts>> = [];
   try {
@@ -291,6 +292,7 @@ export default async function BlogPostPage({
                 <Link
                   key={related.id}
                   href={`/blog/${related.slug}`}
+                  prefetch={false}
                   className="group block h-full focus-visible:outline-none"
                 >
                   <Card
@@ -301,7 +303,7 @@ export default async function BlogPostPage({
                   >
                     <div className="relative -mx-6 -mt-6 mb-4 aspect-[16/9] overflow-hidden bg-primary/[0.05]">
                       <Image
-                        src={previewImageUrl(related, "card")}
+                        src={pageCoverUrl(related)}
                         alt=""
                         fill
                         sizes="(max-width: 640px) 100vw, 33vw"

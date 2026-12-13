@@ -37,6 +37,7 @@ export function BlogList({ posts }: { posts: BlogListPost[] }) {
           <Link
             key={post.id}
             href={`/blog/${post.slug}`}
+            prefetch={false}
             aria-label={post.title}
             className="group block h-full focus-visible:outline-none"
           >

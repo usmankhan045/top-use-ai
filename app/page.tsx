@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site.config";
-import { previewImageUrl } from "@/lib/admin/preview-image";
+import { pageCoverUrl } from "@/lib/admin/preview-image";
 
 // Statically prerender the homepage. On-demand revalidation via /api/revalidate
 // updates it when posts publish, avoiding wasteful hourly ISR writes.
@@ -258,6 +258,7 @@ function CategoryCard({
   return (
     <Link
       href={`/category/${category.slug}`}
+      prefetch={false}
       className="group block focus-visible:outline-none"
       aria-label={`Browse ${category.name} posts`}
     >
@@ -285,10 +286,11 @@ function CategoryCard({
 function PostCard({ post }: { post: Post }) {
   const isPlaceholder = post.id.startsWith("ph-");
   const href = isPlaceholder ? "/blog" : post.slug.startsWith("#") ? post.slug : `/blog/${post.slug}`;
-  const cover = previewImageUrl(post, "card");
+  const cover = pageCoverUrl(post);
   return (
     <Link
       href={href}
+      prefetch={false}
       aria-label={post.title}
       className="group block h-full focus-visible:outline-none"
     >
