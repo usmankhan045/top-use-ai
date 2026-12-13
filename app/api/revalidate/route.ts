@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
-import { getSupabaseAdmin } from "@/lib/supabase";
 import { parseBoundedJson } from "@/lib/public-api";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +10,7 @@ export async function POST(request: NextRequest) {
   if (parsedBody.error) return parsedBody.error;
   const body = parsedBody.data;
 
-  const { secret, paths, checkAdminRole } = body as {
-    secret?: string;
-    paths?: unknown;
-    checkAdminRole?: boolean;
-  };
+  const { secret, paths } = body as { secret?: string; paths?: unknown };
 
   const expectedSecret = process.env.REVALIDATION_SECRET;
   if (!expectedSecret) {
@@ -25,7 +20,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (typeof secret !== "string" || !secret) {
+  if (!secret) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -33,13 +28,6 @@ export async function POST(request: NextRequest) {
   const b = Buffer.from(expectedSecret);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
-  }
-
-  if (checkAdminRole === true) {
-    const { data, error } = await getSupabaseAdmin().rpc("topuseai_admin_role_probe");
-    return error
-      ? Response.json({ code: error.code }, { status: 502 })
-      : Response.json(data);
   }
 
   if (!Array.isArray(paths) || paths.length > 50) {
