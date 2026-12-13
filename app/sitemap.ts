@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site.config";
 import {
-  getPublishedPosts,
+  getPublishedSitemapPosts,
   getCategoriesWithPostCounts,
   getPrintables,
 } from "@/lib/queries";
@@ -14,17 +14,13 @@ const BASE_URL = `https://${siteConfig.domain}`;
 // current time here would re-date them every hour for no reason.
 const STATIC_PAGE_UPDATED = "2026-09-21T00:00:00.000Z";
 
-export const revalidate = 3600;
+// Read current URLs independently of the page cache and publish webhooks.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch first: the newest post's timestamp is the honest lastModified for
   // every listing page, because that is what actually changed them.
-  let posts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
-  try {
-    posts = await getPublishedPosts({ limit: 1000 });
-  } catch {
-    // DB not yet configured
-  }
+  const posts = await getPublishedSitemapPosts();
 
   // A lastmod that moves on every regeneration is a lie, and Google is
   // documented to start ignoring the whole sitemap's dates when it spots one.
@@ -35,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return !newest || stamp > newest ? stamp : newest;
   }, null);
 
-  const siteChanged = latestPostChange ?? new Date().toISOString();
+  const siteChanged = latestPostChange ?? STATIC_PAGE_UPDATED;
 
   // Static pages that genuinely change when a post is published or edited.
   // /about and /contact do not, so they get the deploy-independent fallback.
@@ -70,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const cover = absolutePreviewImageUrl(post);
     return {
       url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: post.updated_at,
+      lastModified: post.updated_at ?? post.published_at ?? undefined,
       changeFrequency: "weekly" as const,
       priority: 0.8,
       images: [cover],
@@ -81,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // anywhere does, so date each one from its newest member.
   const newestPerCategory = new Map<string, string>();
   for (const post of posts) {
-    const categoryId = (post as { category_id?: string | null }).category_id;
+    const categoryId = post.category_id;
     const stamp = post.updated_at ?? post.published_at;
     if (!categoryId || !stamp) continue;
     const current = newestPerCategory.get(categoryId);

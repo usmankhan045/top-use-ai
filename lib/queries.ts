@@ -113,6 +113,37 @@ export async function getPublishedPosts(options?: {
   return asPostCards(data);
 }
 
+type SitemapPost = Pick<
+  Post,
+  "id" | "slug" | "title" | "featured_image_url" | "category_id" | "published_at" | "updated_at"
+>;
+
+export async function getPublishedSitemapPosts(): Promise<SitemapPost[]> {
+  const siteId = await getCurrentSiteId();
+  const posts: SitemapPost[] = [];
+  let lastId: string | undefined;
+
+  while (true) {
+    let query = supabaseAdmin
+      .from("posts")
+      .select("id,slug,title,featured_image_url,category_id,published_at,updated_at")
+      .eq("site_id", siteId)
+      .eq("status", "published")
+      .not("published_at", "is", null)
+      .order("id")
+      .limit(500);
+
+    if (lastId) query = query.gt("id", lastId);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    if (!data.length) return posts;
+
+    posts.push(...data);
+    lastId = data[data.length - 1].id;
+  }
+}
+
 /**
  * Return every reserved post slug, including drafts and scheduled posts.
  *
